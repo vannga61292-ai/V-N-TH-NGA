@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile for teachers and parents",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["teacher", "parent"] },
+        "photoURL": { "type": "string" },
+        "classId": { "type": "string", "description": "For parents, identifies the child's class" }
+      },
+      "required": ["uid", "email", "name", "role"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Child in the preschool",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "dob": { "type": "string", "format": "date" },
+        "gender": { "type": "string", "enum": ["Nam", "Nữ"] },
+        "classId": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "parentId": { "type": "string" }
+      },
+      "required": ["id", "name", "classId"]
+    },
+    "Class": {
+      "title": "Class",
+      "description": "A classroom group",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "teacherId": { "type": "string" }
+      },
+      "required": ["id", "name", "teacherId"]
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "Timeline entries for class activities",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "classId": { "type": "string" },
+        "type": { "type": "string", "enum": ["giờ học", "giờ chơi", "giờ ăn", "sức khỏe"] },
+        "description": { "type": "string" },
+        "mediaUrls": { "type": "array", "items": { "type": "string" } },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "classId", "type", "description", "timestamp"]
+    },
+    "MealRecord": {
+      "title": "Meal Record",
+      "description": "Tracking student meal consumption",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["Ăn hết", "Ăn một nửa", "Ăn ít", "Không ăn"] },
+        "note": { "type": "string" }
+      },
+      "required": ["id", "studentId", "date", "status"]
+    },
+    "HealthRecord": {
+      "title": "Health Record",
+      "description": "Tracking student growth",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "height": { "type": "number" },
+        "weight": { "type": "number" },
+        "note": { "type": "string" }
+      },
+      "required": ["id", "studentId", "date", "height", "weight"]
+    },
+    "Menu": {
+      "title": "Menu",
+      "description": "Daily food menu",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "lunch": { "type": "string" },
+        "snack": { "type": "string" }
+      },
+      "required": ["id", "date"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat messages",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "receiverId", "content", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/students/{studentId}": { "schema": "Student", "description": "Student details" },
+    "/classes/{classId}": { "schema": "Class", "description": "Classroom info" },
+    "/classes/{classId}/activities/{activityId}": { "schema": "ActivityLog", "description": "Activities for a class" },
+    "/students/{studentId}/meals/{recordId}": { "schema": "MealRecord", "description": "Meals for a student" },
+    "/students/{studentId}/health/{recordId}": { "schema": "HealthRecord", "description": "Health records for a student" },
+    "/menus/{menuId}": { "schema": "Menu", "description": "Daily menus" },
+    "/chats/{chatId}/messages/{messageId}": { "schema": "Message", "description": "Messages in a chat" }
+  }
+}

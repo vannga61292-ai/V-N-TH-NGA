@@ -1,0 +1,13 @@
+{
+  "name": "LỚP 3 TUỔI A4",
+  "description": "Ứng dụng chuyển đổi số giáo dục mầm non, kết nối phụ huynh và nhà trường minh bạch với các tính năng điểm danh, thực đơn, sức khỏe và tin nhắn real-time.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "REAL_TIME_MESSAGING",
+    "DATA_VISUALIZATION",
+    "IMAGE_MANAGEMENT"
+  ]
+}

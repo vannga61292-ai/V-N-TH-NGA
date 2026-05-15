@@ -1,0 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Quicksand", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-brand-green-light: #dcfce7;
+  --color-brand-green: #22c55e;
+  --color-brand-green-dark: #166534;
+  
+  --color-brand-yellow-light: #fef9c3;
+  --color-brand-yellow: #facc15;
+  --color-brand-yellow-dark: #a16207;
+  
+  --color-brand-orange: #fb923c;
+  --color-brand-pink: #f472b6;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900;
+  }
+}
+
+.doodle-border {
+  border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+}

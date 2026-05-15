@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isTeacher() {
+      return isSignedIn() && getUserData().role == 'teacher';
+    }
+
+    function isParentOf(studentId) {
+      return isSignedIn() && get(/databases/$(database)/documents/students/$(studentId)).data.parentId == request.auth.uid;
+    }
+
+    // --- Entity Validations ---
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'role']) &&
+             data.uid == request.auth.uid &&
+             data.email == request.auth.token.email &&
+             data.role in ['teacher', 'parent'] &&
+             data.name is string && data.name.size() <= 100;
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['name', 'classId']) &&
+             data.name is string && data.name.size() <= 100 &&
+             data.classId is string &&
+             (!('dob' in data) || data.dob is string) &&
+             (!('gender' in data) || data.gender in ['Nam', 'Nữ']);
+    }
+
+    function isValidActivity(data) {
+      return data.keys().hasAll(['id', 'classId', 'type', 'description', 'timestamp']) &&
+             data.type in ['giờ học', 'giờ chơi', 'giờ ăn', 'sức khỏe'] &&
+             data.description is string && data.description.size() <= 2000 &&
+             data.timestamp == request.time;
+    }
+
+    // --- Collections ---
+
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if false; // Deny collection listing
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && 
+                      incoming().diff(existing()).affectedKeys().hasOnly(['name', 'photoURL', 'classId']) &&
+                      isValidUser(incoming());
+    }
+
+    match /students/{studentId} {
+      allow get: if isTeacher() || isParentOf(studentId);
+      allow list: if isTeacher() || (isSignedIn() && resource.data.parentId == request.auth.uid);
+      allow create: if isTeacher() && isValidId(studentId) && isValidStudent(incoming());
+      allow update: if isTeacher() && 
+                      incoming().diff(existing()).affectedKeys().hasOnly(['name', 'dob', 'gender', 'classId', 'photoURL', 'parentId']) &&
+                      isValidStudent(incoming());
+    }
+
+    match /classes/{classId} {
+      allow read: if isSignedIn();
+      allow write: if isTeacher();
+    }
+
+    match /classes/{classId}/activities/{activityId} {
+      allow read: if isSignedIn(); // Simplified: parents in class should read
+      allow create, update: if isTeacher() && isValidActivity(incoming());
+      allow delete: if isTeacher();
+    }
+
+    match /students/{studentId}/meals/{recordId} {
+      allow read: if isTeacher() || isParentOf(studentId);
+      allow write: if isTeacher();
+    }
+
+    match /students/{studentId}/health/{recordId} {
+      allow read: if isTeacher() || isParentOf(studentId);
+      allow write: if isTeacher();
+    }
+
+    function isValidMenu(data) {
+      return data.keys().hasAll(['date', 'lunch', 'snack']) &&
+             data.date is string &&
+             data.lunch is string && data.lunch.size() <= 1000 &&
+             data.snack is string && data.snack.size() <= 1000;
+    }
+
+    match /menus/{menuId} {
+      allow read: if isSignedIn();
+      allow write: if isTeacher() && isValidMenu(incoming());
+    }
+
+    match /chats/{chatId}/messages/{messageId} {
+      // In a real app, chatId would be derived from uids, e.g., 'teacherUid_parentUid'
+      allow read, write: if isSignedIn() && (request.auth.uid in chatId.split('_'));
+    }
+  }
+}
